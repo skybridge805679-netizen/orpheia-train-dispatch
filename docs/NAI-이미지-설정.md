@@ -42,6 +42,7 @@ worst quality, bad quality, displeasing, very displeasing, lowres, bad anatomy, 
 - 태그와 자연어 둘 다 된다. 태그는 소문자·쉼표+공백. 영어·일본어 공식 지원.
 - 길이 한도: V5 Full 약 1471 토큰(화풍 블록도 포함해서 센다).
 - **여러 인물**: 기본 프롬프트에 `2girls` 같은 인원 태그, 캐릭터 칸에는 `girl`/`boy`만(숫자 없이). V5는 최대 22명, 위치는 캔버스 자유 배치(0~1 좌표). 상호작용은 `source#hug`·`target#hug`·`mutual#hug`. 캐릭터 칸이 있으면 `|` 섞기는 꺼진다.
+- **프롬프트 칸과 캐릭터 칸을 나눈다**(2026.12.06 — 렉스 마키나 저장소에서 주인님이 정한 규칙을 옮겨 옴): 기본 프롬프트 = 작화·작풍(`preset.json` 앞머리) + 장면(인원수 태그·구도·배경·조명·카메라), 캐릭터 칸 = 인물마다 외형(`characters.json` look) + 의상 + 그 인물의 표정·자세·동작(작업 파일의 `extra`). 인물 외형을 기본 프롬프트에 섞지 않고, 작화 태그(artist:·품질)를 캐릭터 칸에 넣지 않는다. 캐릭터 칸의 첫 태그는 성별 낱말 `girl`/`boy`(NAI가 이것으로 인물을 가른다 — 생성기가 칸 안의 1girl·boy 등을 걷어 내고 하나만 맨 앞에 둔다), `solo`·`2girls` 같은 인원수 태그는 캐릭터 칸에서 걷어 낸다. 요청에는 `v4_prompt.char_captions`와 함께 웹 화면의 「캐릭터 프롬프트」 칸인 `characterPrompts`도 늘 보낸다. 위치: 작업 파일의 인물 중 하나라도 `x`·`y`를 적으면 좌표(안 적은 인물은 가운데), 아무도 안 적으면 AI's choice — 껴안기처럼 몸이 얽히는 장면·인물 하나는 AI's choice, 누가 왼쪽·오른쪽인지가 뜻이 있는 구도는 좌표(쓰면 모두 적는다).
 - **투명 배경**: `transparent background`(스탠딩·SD에 유용). 공식 예 `2.1::transparent background::`.
 - **비주얼노벨 전용 태그**: `visual novel sprite`(스탠딩), `visual novel cg`(이벤트 CG), `visual novel bg`(배경), `visual novel chibi`, `visual novel art`. 배경은 `high complexity`·`depthness`와 잘 맞는다.
 - 그 밖의 V5 태그: `depthness`, `low/medium/high/ultra complexity`, `meta:novel era`, `meta:golden era`.

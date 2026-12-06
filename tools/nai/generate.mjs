@@ -17,6 +17,13 @@ if(!DRY&&!TOKEN){console.error('NAI_TOKEN이 없습니다 (GitHub Actions 시크
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const join=(...xs)=>xs.map(x=>String(x||'').trim().replace(/^,|,$/g,'').trim()).filter(Boolean).join(', ');
 
+// 캐릭터 칸 맨 앞을 성별 낱말 하나로: 칸 어디에 있든 girl/1girl/boy/1boy를 걷어 내고 맨 앞에, 인원수 태그(solo·2girls…)는 뺀다
+const GENDER=/^(?:1|one\s+)?(girl|boy|other)$/i,COUNT=/^(solo|solo focus|multiple (girls|boys)|\d+\+?(girls|boys|others))$/i;
+function leadGender(text,gender){const tags=text.split(',').map(t=>t.trim()).filter(Boolean);
+ const found=tags.map(t=>t.match(GENDER)).filter(Boolean).map(m=>m[1].toLowerCase());const g=(gender||found[0]||'').toLowerCase();
+ if(!['girl','boy','other'].includes(g))return text;
+ return [...(g!=='other'?[g]:[]),...tags.filter(t=>!GENDER.test(t)&&!COUNT.test(t))].join(', ');}
+
 function build(job,seed){
  const [width,height]=Array.isArray(job.size)?job.size:P.sizes[job.size||'portrait'];
  if(!job.init&&width*height>1024*1024)throw Error(`${job.out}: ${width}x${height}는 Opus 무료 범위(1MP)를 넘습니다`);
@@ -26,16 +33,24 @@ function build(job,seed){
  const count=[girls?`${girls}girl${girls>1?'s':''}`:'',boys?`${boys}boy${boys>1?'s':''}`:'',chars.length===1?'solo':''];
  const base=(job.noPrefix?'':P.prompt_prefix.trim().replace(/,\s*$/,'')+', ')+join(...count,job.chibi?'chibi, visual novel chibi':'',job.scene)+(job.quality===false?'':P.quality_suffix);
  const uc=join(P.uc,job.uc);
- const many=chars.length>1;
- const char_captions=chars.map(c=>({char_caption:join(c.d.look,c.outfit??c.d.outfit,c.extra),centers:[{x:c.x??0.5,y:c.y??0.5}]}));
- const neg_captions=chars.map(c=>({char_caption:join(c.d.uc,c.uc),centers:[{x:c.x??0.5,y:c.y??0.5}]}));
+ // 캐릭터 칸(2026.12.06 렉스 마키나 저장소에서 옮겨 온 규칙): 인물 외형·의상·표정·자세만 — 작화·장면은 기본 프롬프트.
+ //  첫 태그는 성별 낱말(girl·boy, NAI가 이걸로 인물을 가른다), solo·2girls 같은 인원수 태그는 걷어 낸다(기본 프롬프트 몫).
+ //  위치: 인물 중 하나라도 x·y를 적으면 좌표(안 적은 인물은 가운데), 아무도 안 적으면 AI's choice — 좌표는 그림 하나에 켜고 끄는 것.
+ const coords=chars.some(c=>c.x!=null||c.y!=null);
+ const at=c=>coords?{x:c.x??0.5,y:c.y??0.5}:{x:0.5,y:0.5};
+ const caption=c=>leadGender(join(c.d.look,c.outfit??c.d.outfit,c.extra),/boy/.test(c.d.count)?'boy':/girl/.test(c.d.count)?'girl':'');
+ const char_captions=chars.map(c=>({char_caption:caption(c),centers:[at(c)]}));
+ const neg_captions=chars.map(c=>({char_caption:join(c.d.uc,c.uc),centers:[at(c)]}));
+ // characterPrompts = 웹 화면의 「캐릭터 프롬프트」 칸 — 늘 보낸다(그림 메타데이터를 NAI에 끌어 넣었을 때도 칸이 나뉘어 보이게)
+ const characterPrompts=chars.map((c,i)=>({prompt:char_captions[i].char_caption,uc:neg_captions[i].char_caption,center:at(c),enabled:true}));
  const body={input:base,model:P.model,action:'generate',parameters:{
   params_version:4,width,height,scale:P.guidance,sampler:P.sampler,steps:P.steps,seed,n_samples:1,
   noise_schedule:'karras',cfg_rescale:0,prefer_brownian:true,legacy:false,legacy_v3_extend:false,legacy_uc:false,
   qualityToggle:false,autoSmea:false,add_original_image:true,
   negative_prompt:uc,
-  v4_prompt:{caption:{base_caption:base,char_captions},use_coords:many,use_order:true},
+  v4_prompt:{caption:{base_caption:base,char_captions},use_coords:coords,use_order:true},
   v4_negative_prompt:{caption:{base_caption:uc,char_captions:neg_captions},legacy_uc:false},
+  ...(chars.length?{characterPrompts}:{}),
  }};
  // img2img(실측 확인, V5 Full): 기준 그림에서 표정·옷만 바꾸는 차분. 크기는 기준 그림 크기. strength 0.5 ≈ 표정만, 0.65~0.7 ≈ 포즈·옷까지
  if(job.init){const img=fs.readFileSync(path.join(ROOT,job.init.image));
