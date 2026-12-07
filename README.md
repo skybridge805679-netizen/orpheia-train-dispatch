@@ -9,7 +9,7 @@
 **철도교통관제 비상시조치 비주얼 노벨**
 실제 관제교육장의 LS 대형표시반과 MMI 단말로, 사고 한가운데에서 무전을 쥐는 8주.
 
-[**▶ 지금 플레이하기**](https://skybridge805679-netizen.github.io/Orphiey/) &nbsp;·&nbsp; 설치 없음 &nbsp;·&nbsp; 브라우저 하나로 끝
+[**▶ 지금 플레이하기**](https://skybridge805679-netizen.github.io/orpheia-train-dispatch/) &nbsp;·&nbsp; 설치 없음 &nbsp;·&nbsp; 브라우저 하나로 끝
 
 <img src="docs/readme/title.jpg" width="880" alt="타이틀 화면">
 
@@ -117,8 +117,8 @@ PC 브라우저(1280×720 이상)를 권장해요. 스마트폰에서는 구술 
 빌드가 없는 정적 HTML/JS입니다.
 
 ```bash
-git clone https://github.com/skybridge805679-netizen/Orphiey.git
-cd Orphiey
+git clone https://github.com/skybridge805679-netizen/orpheia-train-dispatch.git
+cd orpheia-train-dispatch
 python3 -m http.server 8765
 # → http://localhost:8765/
 ```
